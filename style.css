@@ -2491,6 +2491,7 @@ footer {
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .topic-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.topic-card-picked { outline: 3px solid var(--accent-coral); outline-offset: 4px; }
 .topic-card-top { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .topic-chip { font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
 .topic-chip-fact { background: rgba(212,163,115,0.20); color: #8a5a2b; }
@@ -2585,6 +2586,9 @@ footer {
     margin-left: 5px; opacity: 0.75;
 }
 .topic-step-chip:hover { border-color: var(--accent-coral); color: var(--accent-coral); }
+/* 무작위 뽑기는 필터가 아니라 동작 버튼이라 점선 테두리로 구분한다 */
+.topic-random-btn { border-style: dashed; }
+.topic-random-btn i { color: var(--accent-sage); opacity: 1; }
 .topic-step-chip.active {
     background: var(--accent-coral); border-color: var(--accent-coral); color: #fff;
 }

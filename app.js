@@ -8363,7 +8363,7 @@ const ASSET_VERSION = (function () {
         const m = src.match(/[?&]v=([\d.]+)/);
         if (m) return m[1];
     } catch (e) {}
-    return "6.16.3";
+    return "6.17.0";
 })();
 
 const COVER_CONTAIN = [14, 21, 44, 46, 93, 94, 98, 99, 100, 105, 108, 112, 114, 115, 118, 123, 129, 132, 133, 137, 138, 142, 152, 153, 155, 161, 162, 165, 167, 170, 177, 179, 180, 181, 183, 184, 186, 187, 190, 191, 192, 193, 194, 195, 196, 198];
@@ -17945,6 +17945,8 @@ const TOPIC_THEMES = [
 const themeOf = (field) => (TOPIC_THEMES.find(t => t.fields.includes(field)) || { key: "etc", label: "기타" });
 
 let topicState = { theme: "all", level: defaultTopicLevel() };
+let topicLastList = [];   // 지금 화면에 보이는 논제 목록 (무작위 뽑기용)
+let topicPickIdx = null;  // 무작위로 뽑은 논제의 debateTopicsDB 인덱스
 
 // 논제 목록 렌더링
 function renderTopicList(type) {
@@ -18014,6 +18016,7 @@ function renderTopicList(type) {
         : byTheme.filter(t => t.level === topicState.level);
     const countEl = document.getElementById("topic-count");
     if (countEl) countEl.textContent = `${list.length}개 논제`;
+    topicLastList = list;
 
     if (!list.length) {
         grid.innerHTML = `<p class="topic-empty">조건에 맞는 논제가 없습니다. 위에서 다른 대주제나 학교급을 골라 보세요.</p>`;
@@ -18034,7 +18037,7 @@ function renderTopicList(type) {
             return `<a class="topic-stat" href="${statUrl(st)}" target="_blank" rel="noopener noreferrer" title="${src.name} · ${src.org}"><i class="fa-solid ${src.icon}"></i> ${st.label} <em>${src.org}</em></a>`;
         }).join("");
         return `
-        <article class="topic-card">
+        <article class="topic-card" data-topic-idx="${debateTopicsDB.indexOf(t)}">
             <div class="topic-card-top">
                 <span class="topic-chip topic-chip-${t.type}">${TOPIC_TYPE_INFO[t.type].label}</span>
                 <span class="topic-chip topic-chip-field">${t.field}</span>
@@ -18072,6 +18075,24 @@ function renderTopicList(type) {
             <h4 class="topic-group-title"><i class="fa-solid fa-tag"></i> ${f} <span>${groups[f].length}</span></h4>
             <div class="topic-group-grid">${groups[f].map(cardHTML).join("")}</div>
         </section>`).join("");
+
+    // 무작위 뽑기: 지금 조건의 논제 하나를 골라 다시 그린 뒤 그 카드로 화면을 옮긴다
+    const pickBtn = document.getElementById("topic-random");
+    if (pickBtn) pickBtn.onclick = () => {
+        if (!topicLastList.length) return;
+        const pick = topicLastList[Math.floor(Math.random() * topicLastList.length)];
+        topicPickIdx = debateTopicsDB.indexOf(pick);
+        renderTopicList(type);
+    };
+    if (topicPickIdx !== null) {
+        const idx = topicPickIdx;
+        topicPickIdx = null;
+        const card = grid.querySelector(`[data-topic-idx="${idx}"]`);
+        if (card) {
+            card.classList.add("topic-card-picked");
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }
 }
 
 // 그림책에서 논제 끌어내기
