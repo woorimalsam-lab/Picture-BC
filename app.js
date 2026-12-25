@@ -8459,9 +8459,25 @@ function fitMainUnderHeader() {
     main.style.setProperty('--main-top', need + 'px');
 }
 
+// 마우스로만 열리던 카드를 Tab 으로 찾아가고 Enter·Space 로 열 수 있게 한다
+function makeCardKeyboardable(card, label, role = 'button') {
+    card.tabIndex = 0;
+    card.setAttribute('role', role);
+    card.setAttribute('aria-label', label);
+    card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+        }
+    });
+}
+
 function initTabNavigation() {
     const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
     const sections = document.querySelectorAll('section[id$="-section"]');
+    // 처음 열 때와 뒤로 가기로 돌아올 때는 주소 기록을 새로 쌓지 않는다
+    let navSilent = true;
+    let navFromHistory = false;
 
     navLinks.forEach(link => {
         link.addEventListener('click', (e) => {
@@ -8473,8 +8489,14 @@ function initTabNavigation() {
                 track("menu_click", { menu_name: menu });
             }
             
-            navLinks.forEach(n => n.classList.remove('active'));
+            navLinks.forEach(n => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
             link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
+
+            // 섹션을 바꾸면 주소의 # 값도 맞춘다. 새로고침·뒤로 가기·공유 링크가 같은 화면으로 가도록
+            if (!navSilent && !navFromHistory && location.hash !== '#' + targetId) {
+                history.pushState(null, '', '#' + targetId);
+            }
             
             sections.forEach(s => {
                 if(s.id === targetId || (targetId === 'search-section' && s.classList.contains('hero-section'))) {
@@ -8518,6 +8540,15 @@ function initTabNavigation() {
         if (home) home.click();
     });
 
+    // 뒤로 가기·앞으로 가기를 누르면 그 주소의 섹션을 보여 준다
+    window.addEventListener('popstate', () => {
+        const link = document.querySelector(`.nav-links a[href="${location.hash || '#search-section'}"]`);
+        if (!link) return;
+        navFromHistory = true;
+        link.click();
+        navFromHistory = false;
+    });
+
     // Default Tab
     const hash = window.location.hash || '#search-section';
     const defaultLink = document.querySelector(`.nav-links a[href="${hash}"]`);
@@ -8527,6 +8558,7 @@ function initTabNavigation() {
         // Fallback
         if(navLinks.length > 0) navLinks[0].click();
     }
+    navSilent = false;
 }
 
 // index.html 이 app.js 를 부를 때 붙이는 ?v= 값을 그대로 쓴다.
@@ -8537,7 +8569,7 @@ const ASSET_VERSION = (function () {
         const m = src.match(/[?&]v=([\d.]+)/);
         if (m) return m[1];
     } catch (e) {}
-    return "6.17.4";
+    return "6.18.0";
 })();
 
 const COVER_CONTAIN = [14, 21, 44, 46, 93, 94, 98, 99, 100, 105, 108, 112, 114, 115, 118, 123, 129, 132, 133, 137, 138, 142, 152, 153, 155, 161, 162, 165, 167, 170, 177, 179, 180, 181, 183, 184, 186, 187, 190, 191, 192, 193, 194, 195, 196, 198];
@@ -8728,6 +8760,7 @@ function renderBooks() {
         const card = document.createElement("div");
         card.className = "book-card";
         card.onclick = () => openModal('book', idx);
+        makeCardKeyboardable(card, book.title);
         card.dataset.search = bookSearchKey([book.title, book.author, book.technique, ...(book.tags || [])].join(" "));
 
         const designInner = document.createElement("div");
@@ -8877,6 +8910,7 @@ function renderReferenceBooks() {
         const card = document.createElement("div");
         card.className = "book-card reference-book-card";
         card.onclick = () => window.open(url, "_blank", "noopener");
+        makeCardKeyboardable(card, book.title + " (새 창에서 열림)", "link");
         card.innerHTML = `
             <div class="book-design" style="background:${book.gradient};">
                 <img class="ref-book-cover" src="${book.cover}" alt="${book.title} 표지"
@@ -19681,7 +19715,7 @@ function setupMainSearch() {
             matchingBooks.forEach(book => {
                 const originalIndex = books.indexOf(book);
                 booksHTML += `
-                    <div class="book-card" onclick="openModal('book', ${originalIndex})">
+                    <div class="book-card" tabindex="0" role="button" aria-label="${book.title.replace(/"/g, '&quot;')}" onclick="openModal('book', ${originalIndex})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                         <div class="book-design">
                             <div class="book-design-inner" style="background: ${book.gradient || 'var(--accent-coral)'};" id="search-book-cover-${originalIndex}">
                                 <span class="book-design-title">${book.title}</span>

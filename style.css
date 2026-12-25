@@ -3344,6 +3344,13 @@ body {
 }
 .technique-card { padding: 28px; }
 
+/* 키보드로 그림책 카드에 포커스가 가면 호버와 같은 테두리로 보여 준다 */
+.book-card:focus-visible {
+    outline: 2px solid var(--accent-coral);
+    outline-offset: 4px;
+    border-color: rgba(224, 122, 95, 0.28);
+}
+
 /* ── 논제 카드: 문장이 주인공이 되도록 ──────────────────── */
 .topic-claim {
     font-size: 1.08rem;
