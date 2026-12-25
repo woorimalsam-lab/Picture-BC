@@ -8569,7 +8569,7 @@ const ASSET_VERSION = (function () {
         const m = src.match(/[?&]v=([\d.]+)/);
         if (m) return m[1];
     } catch (e) {}
-    return "6.18.0";
+    return "6.19.0";
 })();
 
 const COVER_CONTAIN = [14, 21, 44, 46, 93, 94, 98, 99, 100, 105, 108, 112, 114, 115, 118, 123, 129, 132, 133, 137, 138, 142, 152, 153, 155, 161, 162, 165, 167, 170, 177, 179, 180, 181, 183, 184, 186, 187, 190, 191, 192, 193, 194, 195, 196, 198];
@@ -8706,7 +8706,7 @@ function renderTechniques() {
         let durationText = tech.time ? tech.time.split(" ")[0] : "40분";
         
         container.innerHTML += `
-            <div class="technique-card" onclick="openModal('tech', '${tech.id}')" data-difficulty="${difficulty}" data-tags="${(tech.tags || []).join(",")}" data-name="${tech.name}" data-concept="${tech.concept}">
+            <div class="technique-card" tabindex="0" role="button" aria-label="${tech.name.replace(/"/g, '&quot;')}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="openModal('tech', '${tech.id}')" data-difficulty="${difficulty}" data-tags="${(tech.tags || []).join(",")}" data-name="${tech.name}" data-concept="${tech.concept}">
                 <div class="tech-header">
                     <div class="tech-icon-wrapper">
                         <i class="fa-solid ${tech.icon}"></i>
@@ -9199,15 +9199,24 @@ function setupModal() {
     const closeBtn = document.getElementById("modal-close");
     if(!modal || !closeBtn) return;
     
-    closeBtn.addEventListener("click", () => {
-        modal.classList.remove("active");
-    });
-    
+    closeBtn.addEventListener("click", closeDetailModal);
+
     modal.addEventListener("click", (e) => {
-        if (e.target === modal) {
-            modal.classList.remove("active");
-        }
+        if (e.target === modal) closeDetailModal();
     });
+    // Esc 로 닫을 수 있고, 닫으면 방금 연 카드로 키보드 초점을 돌려준다
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("active")) closeDetailModal();
+    });
+}
+
+let detailModalOpener = null;
+function closeDetailModal() {
+    const modal = document.getElementById("detail-modal");
+    if (!modal) return;
+    modal.classList.remove("active");
+    if (detailModalOpener && document.body.contains(detailModalOpener)) detailModalOpener.focus();
+    detailModalOpener = null;
 }
 
 window.openModal = function(type, key) {
@@ -9215,6 +9224,7 @@ window.openModal = function(type, key) {
     const modalBody = document.getElementById("modal-body");
     if(!modal || !modalBody) return;
     track("detail_open", { kind: type, item: String(key) });
+    if (!modal.classList.contains("active")) detailModalOpener = document.activeElement;
     
     modalBody.innerHTML = "";
     
@@ -9478,6 +9488,8 @@ window.openModal = function(type, key) {
     }
     
     modal.classList.add("active");
+    const closeBtn = document.getElementById("modal-close");
+    if (closeBtn) closeBtn.focus();
 };
 
 // ── 토론 논제 (정책 논제 / 가치 논제) ─────────────────────────────────────────
@@ -19772,7 +19784,7 @@ function setupMainSearch() {
                 let durationText = tech.time ? tech.time.split(" ")[0] : "40분";
 
                 techsHTML += `
-                    <div class="technique-card" onclick="openModal('tech', '${tech.id}')">
+                    <div class="technique-card" tabindex="0" role="button" aria-label="${tech.name.replace(/"/g, '&quot;')}" onclick="openModal('tech', '${tech.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                         <div class="tech-header">
                             <div class="tech-icon-wrapper">
                                 <i class="fa-solid ${tech.icon}"></i>

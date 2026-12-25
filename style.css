@@ -3345,7 +3345,8 @@ body {
 .technique-card { padding: 28px; }
 
 /* 키보드로 그림책 카드에 포커스가 가면 호버와 같은 테두리로 보여 준다 */
-.book-card:focus-visible {
+.book-card:focus-visible,
+.technique-card:focus-visible {
     outline: 2px solid var(--accent-coral);
     outline-offset: 4px;
     border-color: rgba(224, 122, 95, 0.28);
