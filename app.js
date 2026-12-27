@@ -1321,7 +1321,7 @@
     {
         "id": "jeonbuk-model",
         "name": "전북 독서토론 모형",
-        "concept": "전북특별자치도교육청에서 제안한 5단계(입론-교차조사-반론-상호토론-최후변론) 형식을 갖춘 구조화된 독서 토론 모형입니다. 퍼블릭 포럼 디베이트와 유사하지만 독서 과정에서 구성한 의미를 사회적 의미로 확장하는 데 초점을 둡니다.",
+        "concept": "입론, 교차조사, 반론, 상호토론, 최후변론의 5단계 형식을 갖춘 구조화된 독서 토론 모형입니다. 퍼블릭 포럼 디베이트와 유사하지만 독서 과정에서 구성한 의미를 사회적 의미로 확장하는 데 초점을 둡니다.",
         "time": "80분 (2차시)",
         "prep": "그림책(또는 줄글 동화), 입론서, 타이머, 구글 문서(입론서 작성용)",
         "effect": "비판적이고 창의적으로 사고를 확장하며, 예의 바른 표현으로 상대를 배려하는 태도와 역동적 의사소통 능력을 기릅니다.",
@@ -8569,7 +8569,7 @@ const ASSET_VERSION = (function () {
         const m = src.match(/[?&]v=([\d.]+)/);
         if (m) return m[1];
     } catch (e) {}
-    return "6.19.1";
+    return "6.19.2";
 })();
 
 const COVER_CONTAIN = [14, 21, 44, 46, 93, 94, 98, 99, 100, 105, 108, 112, 114, 115, 118, 123, 129, 132, 133, 137, 138, 142, 152, 153, 155, 161, 162, 165, 167, 170, 177, 179, 180, 181, 183, 184, 186, 187, 190, 191, 192, 193, 194, 195, 196, 198];
@@ -9204,9 +9204,27 @@ function setupModal() {
     modal.addEventListener("click", (e) => {
         if (e.target === modal) closeDetailModal();
     });
-    // Esc 로 닫을 수 있고, 닫으면 방금 연 카드로 키보드 초점을 돌려준다
+    // 상세 창이 열려 있으면 Esc 로 닫고, Tab 이 창 밖으로 나가지 않게 가둔다
     document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && modal.classList.contains("active")) closeDetailModal();
+        if (!modal.classList.contains("active")) return;
+        if (e.key === "Escape") { closeDetailModal(); return; }
+        if (e.key !== "Tab") return;
+        const items = [...modal.querySelectorAll("a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex='-1'])")]
+            .filter(el => el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = document.activeElement;
+        if (!modal.contains(active)) {
+            e.preventDefault();
+            first.focus();
+        } else if (e.shiftKey && active === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && active === last) {
+            e.preventDefault();
+            first.focus();
+        }
     });
 }
 

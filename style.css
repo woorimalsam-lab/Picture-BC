@@ -5007,7 +5007,7 @@ button.topic-read { font: inherit; text-align: left; cursor: pointer; }
 
     /* 검색: 탭이 한 글자씩 꺾이지 않게 옆으로 밀어 보기 */
     .search-container { padding: 0; }
-    .search-tabs { flex-wrap: nowrap; overflow-x: auto; gap: 4px; scrollbar-width: none; }
+    .search-tabs { flex-wrap: nowrap; overflow-x: auto; gap: 4px; scrollbar-width: none; mask-image: linear-gradient(to right, #000 82%, transparent); -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); }
     .search-tabs::-webkit-scrollbar { display: none; }
     .search-tab-btn { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; font-size: 0.85rem; }
     #search-input { padding: 14px 40px 14px 48px; font-size: 0.95rem; }
