@@ -5112,3 +5112,21 @@ button.topic-read { font: inherit; text-align: left; cursor: pointer; }
 /* 교육과정 원문과 번호가 다르게 적힌 성취기준 안내 */
 .cur-std-note { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
 .cur-std-note i { color: var(--accent-sage); margin-right: 4px; }
+
+/* 터치 기기에서는 눌렀던 카드가 떠 있는 채로 남지 않게 한다 (마우스 호버 효과는 마우스가 있는 기기에서만 쓴다) */
+@media (hover: none) {
+    .book-card:hover,
+    .technique-card:hover,
+    .theory-card:hover,
+    .topic-card:hover,
+    .reading-card:hover,
+    .archive-card:hover {
+        transform: none;
+        box-shadow: var(--shadow-soft);
+        border-color: var(--border-color);
+    }
+    .book-card:hover .real-book-cover,
+    .book-card:hover .book-design-inner {
+        transform: none;
+    }
+}

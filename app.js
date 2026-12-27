@@ -8569,7 +8569,7 @@ const ASSET_VERSION = (function () {
         const m = src.match(/[?&]v=([\d.]+)/);
         if (m) return m[1];
     } catch (e) {}
-    return "6.19.0";
+    return "6.19.1";
 })();
 
 const COVER_CONTAIN = [14, 21, 44, 46, 93, 94, 98, 99, 100, 105, 108, 112, 114, 115, 118, 123, 129, 132, 133, 137, 138, 142, 152, 153, 155, 161, 162, 165, 167, 170, 177, 179, 180, 181, 183, 184, 186, 187, 190, 191, 192, 193, 194, 195, 196, 198];
@@ -8913,7 +8913,7 @@ function renderReferenceBooks() {
         makeCardKeyboardable(card, book.title + " (새 창에서 열림)", "link");
         card.innerHTML = `
             <div class="book-design" style="background:${book.gradient};">
-                <img class="ref-book-cover" src="${book.cover}" alt="${book.title} 표지"
+                <img class="ref-book-cover" src="${book.cover}" loading="lazy" decoding="async" alt="${book.title} 표지"
                      onerror="this.style.display='none';">
             </div>
             <div class="book-card-info">
@@ -19997,8 +19997,12 @@ function setupMainSearch() {
         }
     }
 
-    // Input listener for live search
-    mainSearchInput.addEventListener("input", runSearch);
+    // 글자를 칠 때마다 전체 결과를 다시 그리면 버벅이므로, 잠깐 멈췄을 때 한 번만 찾는다
+    let mainSearchTimer = null;
+    mainSearchInput.addEventListener("input", () => {
+        clearTimeout(mainSearchTimer);
+        mainSearchTimer = setTimeout(runSearch, 120);
+    });
 
     // Clear search button
     if (clearMainSearchBtn) {
