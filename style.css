@@ -4039,7 +4039,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* 교과별 토론 */
 .subject-section { padding: 100px 24px; background-color: var(--bg-primary); }
-.subject-panel { max-width: 1100px; margin: 0 auto; }
+.subject-panel { max-width: 1320px; margin: 0 auto; }
 .subject-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .subject-tab {
     border: 1.5px solid var(--border-color); background: var(--bg-card); color: var(--text-primary);
@@ -4060,7 +4060,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .subject-sub { font-size: 1.02rem; margin: 26px 0 12px; color: var(--text-primary); }
 .subject-sub i { color: var(--accent-sage); margin-right: 6px; }
 .subject-sub small { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); margin-left: 6px; }
-.subject-scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+.subject-scenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
 .subject-scene {
     background: var(--bg-secondary); border-radius: 14px; padding: 16px 18px;
     border-left: 4px solid var(--accent-gold);
@@ -4115,6 +4115,11 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .subject-tech-body strong { font-size: 0.95rem; color: var(--text-primary); padding-right: 72px; }
 .subject-tech-body span { font-size: 0.85rem; line-height: 1.55; color: var(--text-secondary); }
 .subject-tech .quick-badge { position: absolute; top: 12px; right: 12px; }
+/* 큰 화면(교과별 토론 폭 1320px까지): 칸 최소 폭을 늘려 6·7개 질문틀은 3칸, 기법은 3칸을 그대로 지킨다 */
+@media screen and (min-width: 1200px) {
+    .subject-frames-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    .subject-techs { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+}
 .subject-tips { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 8px; }
 .subject-tips li { font-size: 0.88rem; line-height: 1.6; color: var(--text-primary); }
 .subject-tips i { color: var(--accent-gold); margin-right: 6px; }
@@ -4124,6 +4129,14 @@ html, body { max-width: 100%; overflow-x: hidden; }
     background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 14px;
 }
 .subject-topic-claim { flex: 1; min-width: 180px; font-size: 0.92rem; font-weight: 600; color: var(--text-primary); line-height: 1.5; }
+/* 지금은·배경·근거 자료·쟁점: 논제 제목 아래 한 줄을 통째로 쓴다 */
+.subject-topic-more { flex: 1 1 100%; min-width: 0; margin-top: -6px; font-size: 0.92rem; font-weight: 400; line-height: 1.5; color: var(--text-primary); }
+.subject-topic-more > :first-child { margin-top: 0; }
+/* PC: 갈래 · 논제 제목 · 단원 · 기법 · 학습지를 첫 줄에 두고, 설명은 제목 칸부터 줄 끝까지 넓게 펼친다 */
+@media screen and (min-width: 1100px) {
+    .subject-topic { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; column-gap: 10px; row-gap: 4px; }
+    .subject-topic-more { grid-column: 2 / -1; grid-row: 2; margin-top: 0; }
+}
 .subject-topic-level { font-size: 0.75rem; color: var(--text-secondary); }
 .subject-topic-ws {
     border: 1px solid var(--accent-coral); background: transparent; color: var(--accent-coral);
@@ -4899,12 +4912,22 @@ button.topic-read { font: inherit; text-align: left; cursor: pointer; }
 .subject-topic-sides summary::-webkit-details-marker { display: none; }
 .subject-topic-sides summary::before { content: "▸ "; }
 .subject-topic-sides[open] summary::before { content: "▾ "; }
-/* 쟁점마다 근거 문장이 길어 좁은 두 칸보다 위아래로 쌓아 읽기 쉽게 한다 */
+/* 쟁점마다 근거 문장이 길어 좁은 두 칸보다 위아래로 쌓아 읽기 쉽게 한다 (넓은 PC 화면에서는 아래에서 두 칸으로) */
 .subject-topic-sides .topic-sides { display: grid; grid-template-columns: 1fr; margin-top: 6px; }
 .subject-topic-sides .topic-side { display: block; }
 .subject-topic-sides .topic-side-list { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; line-height: 1.6; color: var(--text-primary); word-break: keep-all; }
 .subject-topic-sides .topic-side-list b, .topic-side li b { font-weight: 700; }
 @media screen and (max-width: 700px) { .subject-topic-sides .topic-sides { grid-template-columns: 1fr; } }
+/* 배경: 좁은 화면은 첫 문장만 */
+.subject-topic-bg .bg-full { display: none; }
+/* PC(넓은 화면): 넓어진 폭에 맞춰 설명 글자를 조금 키우고 줄 사이를 띄우며, 배경은 전체를, 쟁점은 찬반 두 칸으로 */
+@media screen and (min-width: 1100px) {
+    .subject-topic-now, .subject-topic-bg { font-size: 0.86rem; line-height: 1.7; }
+    .subject-topic-bg .bg-brief { display: none; }
+    .subject-topic-bg .bg-full { display: inline; }
+    .subject-topic-sides .topic-sides { grid-template-columns: 1fr 1fr; }
+    .subject-topic-sides .topic-side-list { font-size: 0.86rem; line-height: 1.7; }
+}
 
 /* 그림책 카드(서재·검색 결과): 글 부분 안쪽 여백, 제목·지은이 구분, 해시태그 줄 맞춤 (v6.5.2) */
 .book-card > .book-info {
