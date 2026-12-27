@@ -7823,6 +7823,18 @@ function bindCurriculumAll(root, sub) {
 }
 
 let subjectKey = null;
+let subjectType = "all";   // 교과 논제를 사실·가치·정책으로 걸러 보기 (교과를 바꾸면 '전체'로 돌아간다)
+let subjectQuery = "";     // 교과 안에서 논제 찾기 (교과를 바꾸면 지운다)
+// 고정 머리글의 높이를 CSS 변수(--header-h)로 알려, 교과 논제의 걸러 보기 줄이 그 바로 아래에 붙게 한다
+function watchHeaderHeight() {
+    const h = document.querySelector(".glass-header");
+    if (!h || watchHeaderHeight.done) return;
+    watchHeaderHeight.done = true;
+    const set = () => document.documentElement.style.setProperty("--header-h", Math.round(h.getBoundingClientRect().height) + "px");
+    set();
+    if (window.ResizeObserver) new ResizeObserver(set).observe(h);
+    else window.addEventListener("resize", set);
+}
 function renderSubjectSection() {
     const box = document.getElementById("subject-panel");
     if (!box || typeof SUBJECT_GUIDE === "undefined") return;
@@ -7835,9 +7847,8 @@ function renderSubjectSection() {
     const sub = SUBJECT_GUIDE.find(s => s.key === subjectKey) || SUBJECT_GUIDE[0];
     const lv = "all";   // 교과별 토론은 학교급을 거르지 않는다 (교과 논제는 모두 고등학교 교육과정)
     const tp = subjectTopics(sub, lv);
-    const restShown = tp.rest.slice(0, tp.own.length ? 4 : 8);
-    const shownN = tp.own.length + restShown.length;
-    const totalN = tp.own.length + tp.rest.length;
+    const restFirst = tp.own.length ? 4 : 8;   // 다른 분야 논제는 처음에 몇 개만 보이고 '더 보기'로 이어 붙인다
+    const REST_STEP = 8;
     const scenes = sub.scenes || (sub.scene ? [sub.scene] : []);
 
     const techCards = sub.techs.map(x => {
@@ -7872,9 +7883,12 @@ function renderSubjectSection() {
     const topicRow = (t) => {
         const idx = debateTopicsDB.indexOf(t);
         const meta = TOPIC_TYPE_INFO[t.type] || {};
-        // 지금은·배경·자료는 논제 제목과 따로 묶어, PC에서는 단원·단추 줄 아래에 줄 전체 폭으로 펼친다
-        const more = `${t.now ? `<small class="subject-topic-now"><b>지금은</b> ${t.now}</small>` : ""}${bgRow(t)}${bookRow(t)}${topicResearchHTML(t, true)}${topicReadingHTML(t, true)}${topicPictureReadingHTML(t)}${topicSidesHTML(t)}`;
-        return `<li class="subject-topic">
+        // 지금은·배경·자료는 논제 제목과 따로 묶어, PC에서는 단원·단추 줄 아래에 줄 전체 폭으로 펼친다.
+        // 근거 자료 찾기와 함께 읽을 책은 '양쪽 쟁점 보기'처럼 접어 두어 한 줄의 높이를 줄인다
+        const nRead = topicReadings(t).length + topicPictureReadings(t).reduce((sum, x) => sum + x.list.length, 0);
+        const res = `<details class="subject-topic-res"><summary>근거 자료${nRead ? ` · 함께 읽을 책 ${nRead}권` : ""}</summary><span class="subject-topic-res-body">${topicResearchHTML(t, true)}${topicReadingHTML(t, true)}${topicPictureReadingHTML(t).replace('<details class="topic-book-reading">', '<details class="topic-book-reading" open>')}</span></details>`;
+        const more = `${t.now ? `<small class="subject-topic-now"><b>지금은</b> ${t.now}</small>` : ""}${bgRow(t)}${bookRow(t)}<span class="subject-topic-folds">${res}${topicSidesHTML(t)}</span>`;
+        return `<li class="subject-topic" data-type="${t.type}" data-idx="${idx}">
                 <span class="topic-chip topic-chip-${t.type}">${meta.label || ""}</span>
                 <span class="subject-topic-claim">${t.claim}</span>
                 ${more ? `<span class="subject-topic-more">${more}</span>` : ""}
@@ -7887,21 +7901,40 @@ function renderSubjectSection() {
                 <button type="button" class="subject-topic-ws" onclick="openTopicWorksheet(${idx})"><i class="fa-solid fa-file-pen"></i> 학습지</button>
             </li>`;
     };
-    // 과목 갈래(groups)가 있는 교과는 단원 앞머리로 논제를 묶어 보여 준다
+    // 과목 갈래(groups)가 있는 교과는 갈래마다 접었다 펼 수 있게 묶는다. 논제가 많은 교과는 처음에 접어 둔다
+    const typeName = (k) => String((TOPIC_TYPE_INFO[k] || {}).label || "").replace(/\s*논제$/, "");
+    const typeTally = (list) => ["fact", "value", "policy"].map(k => [k, list.filter(t => t.type === k).length]).filter(([, n]) => n);
+    const foldOpen = tp.own.length <= 20;
+    const fold = (label, list) => `<li class="subject-fold-item"><details class="subject-fold"${foldOpen ? " open" : ""}>
+            <summary><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span class="subject-fold-label">${label}</span><span class="subject-fold-count">${list.length}개</span><span class="subject-fold-types">${typeTally(list).map(([k, n]) => `<span class="topic-chip topic-chip-${k}">${typeName(k)} ${n}</span>`).join("")}</span></summary>
+            <ul class="subject-topics">${list.map(topicRow).join("")}</ul>
+        </details></li>`;
     let ownRows = tp.own.map(topicRow).join("");
     if (sub.groups) {
         const head = (t) => String(t.unit || "").split(" · ")[0];
         const used = new Set();
-        ownRows = sub.groups.map(g => {
+        const parts = sub.groups.map(g => {
             const list = tp.own.filter(t => !used.has(t) && g.units.includes(head(t)));
             list.forEach(t => used.add(t));
-            return list.length ? `<li class="subject-topic-group">${g.label}</li>` + list.map(topicRow).join("") : "";
-        }).join("");
+            return list.length ? fold(g.label, list) : "";
+        });
         const others = tp.own.filter(t => !used.has(t));
-        if (others.length) ownRows += `<li class="subject-topic-group">${sub.groupRest || "그 밖의 논제"}</li>` + others.map(topicRow).join("");
+        if (others.length) parts.push(fold(sub.groupRest || "그 밖의 논제", others));
+        ownRows = parts.join("");
     }
-    const topicRows = ownRows +
-        (restShown.length ? (tp.own.length ? `<li class="subject-topic-divider">다른 분야에서 함께 쓸 만한 논제</li>` : "") + restShown.map(topicRow).join("") : "");
+    // 다른 분야에서 함께 쓸 만한 논제: 줄은 아래에서 '더 보기'로 채운다
+    const restBlock = tp.rest.length ? `${tp.own.length ? `<li class="subject-topic-divider">다른 분야에서 함께 쓸 만한 논제 <small></small></li>` : ""}
+            <li class="subject-rest-item"><ul class="subject-topics subject-rest"></ul>
+                <button type="button" class="btn btn-secondary subject-rest-more" hidden></button></li>` : "";
+    const topicRows = `<li class="subject-empty subject-search-empty" hidden></li>` + ownRows + restBlock;
+    const typeBar = tp.own.length > 1 ? `<div class="subject-type-bar">
+            <label class="subject-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" class="subject-search-input" placeholder="이 교과 논제에서 찾기 (예: AI, 기후)" aria-label="이 교과 논제에서 찾기" value="${attrEsc(subjectQuery)}" autocomplete="off"><span class="subject-search-count" aria-live="polite"></span></label>
+            <span class="subject-type-btns" role="group" aria-label="논제 유형으로 걸러 보기">
+                <button type="button" class="subject-type-btn" data-type="all">전체 <b>${tp.own.length}</b></button>
+                ${typeTally(tp.own).map(([k, n]) => `<button type="button" class="subject-type-btn" data-type="${k}">${typeName(k)} <b>${n}</b></button>`).join("")}
+            </span>
+            ${sub.groups ? `<button type="button" class="subject-fold-all"></button>` : ""}
+        </div>` : "";
 
     const srcLinks = (sub.sources || []).filter(k => STAT_SOURCES[k])
         .map(k => { const s = STAT_SOURCES[k]; const bk = k === "bigkinds" ? ` bk-link" data-alt="https://news.naver.com/" data-alt-label="네이버 뉴스 (빅카인즈 점검 중)" data-alt-title="빅카인즈가 점검 중이라 네이버 뉴스를 엽니다` : "";
@@ -7936,7 +7969,8 @@ function renderSubjectSection() {
 
             ${(sub.tips || []).length ? `<ul class="subject-tips">${sub.tips.map(t => `<li><i class="fa-solid fa-lightbulb"></i> ${t}</li>`).join("")}</ul>` : ""}
 
-            <h4 class="subject-sub"><i class="fa-solid fa-scale-balanced"></i> 이 교과의 논제 <small>${totalN}개 가운데 ${shownN}개 · 누르면 학습지가 만들어집니다</small></h4>
+            <h4 class="subject-sub subject-topics-head"><i class="fa-solid fa-scale-balanced"></i> 이 교과의 논제 <small>${tp.own.length ? `${tp.own.length}개 · ` : ""}누르면 학습지가 만들어집니다</small></h4>
+            ${typeBar}
             <ul class="subject-topics">${topicRows || `<li class="subject-empty">이 교과의 논제를 준비하고 있습니다.</li>`}</ul>
 
             ${subjectCurriculumHTML(sub, lv)}
@@ -7945,8 +7979,150 @@ function renderSubjectSection() {
             ${sub.literature ? `<button type="button" class="btn btn-secondary subject-lit-btn" onclick="openLiteraturePanel()"><i class="fa-solid fa-feather"></i> 교과서 문학 ${literatureWorks.length}편에서 논제 찾기</button>` : ""}
         </article>`;
 
+    // 교과 안 논제 찾기 · 유형 걸러 보기 · 다른 분야 '더 보기' · 갈래 모두 펼치기
+    watchHeaderHeight();
+    const restList = box.querySelector(".subject-rest");
+    const restMore = box.querySelector(".subject-rest-more");
+    const restDivider = box.querySelector(".subject-topic-divider");
+    const searchInput = box.querySelector(".subject-search-input");
+    const searchCount = box.querySelector(".subject-search-count");
+    const emptyMsg = box.querySelector(".subject-search-empty");
+    const topicsHead = box.querySelector(".subject-topics-head");
+    const ownLis = [...box.querySelectorAll(".subject-topics:not(.subject-rest) > .subject-topic")];
+    const folds = [...box.querySelectorAll(".subject-fold")];
+    const foldAll = box.querySelector(".subject-fold-all");
+    // 띄어쓰기와 대소문자는 가리지 않고, 낱말을 여럿 넣으면 모두 들어 있는 논제를 찾는다
+    const norm = (x) => String(x || "").toLowerCase().replace(/\s+/g, "");
+    const hayOf = new Map();
+    const hay = (t) => {
+        if (!hayOf.has(t)) hayOf.set(t, norm([t.claim, t.unit, t.kw, t.now, t.background, (t.books || []).join(" "),
+            (TOPIC_READING[t.claim] || []).map(r => r[0] + " " + r[1]).join(" ")].join(" ")));
+        return hayOf.get(t);
+    };
+    const terms = () => String(subjectQuery).trim().split(/\s+/).map(norm).filter(Boolean);
+    const hits = (t, q) => q.every(w => hay(t).includes(w));
+    const typeOK = (t) => subjectType === "all" || t.type === subjectType;
+    const restPool = () => { const q = terms(); return tp.rest.filter(t => typeOK(t) && hits(t, q)); };
+    const htmlEsc = (x) => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const markRx = (q) => q.length ? new RegExp(q.map(w => [...w].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*")).join("|"), "gi") : null;
+    const markClaim = (li, rx) => {
+        const el = li.querySelector(".subject-topic-claim");
+        const t = debateTopicsDB[+li.dataset.idx];
+        if (!el || !t) return;
+        el.innerHTML = rx ? htmlEsc(t.claim).replace(rx, m => `<mark>${m}</mark>`) : htmlEsc(t.claim);
+    };
+    let restN = 0;
+    const fillRest = (n) => {
+        if (!restList) return;
+        const pool = restPool();
+        restList.insertAdjacentHTML("beforeend", pool.slice(restN, restN + n).map(topicRow).join(""));
+        restN = Math.min(pool.length, restN + n);
+        const left = pool.length - restN;
+        restMore.hidden = left <= 0;
+        restMore.innerHTML = `<i class="fa-solid fa-chevron-down"></i> ${Math.min(REST_STEP, left)}개 더 보기 <small>남은 ${left}개</small>`;
+        const rx = markRx(terms());
+        if (rx) restList.querySelectorAll(".subject-topic").forEach(li => markClaim(li, rx));
+    };
+    const syncFoldAll = () => {
+        if (!foldAll) return;
+        const allOpen = folds.every(d => d.open);
+        const label = allOpen ? "갈래 모두 접기" : "갈래 모두 펼치기";
+        foldAll.innerHTML = `<i class="fa-solid ${allOpen ? "fa-angles-up" : "fa-angles-down"}" aria-hidden="true"></i><span class="fold-all-text"> ${label}</span>`;
+        foldAll.title = label;
+        foldAll.setAttribute("aria-label", label);
+        foldAll.dataset.open = allOpen ? "1" : "";
+    };
+    let openBeforeSearch = null;   // 찾기 전에 펼쳐 둔 갈래를 기억했다가, 찾기 칸을 비우면 되돌린다
+    const applyFilter = () => {
+        const q = terms();
+        const rx = markRx(q);
+        const ownHit = tp.own.filter(t => hits(t, q));
+        box.querySelectorAll(".subject-type-btn").forEach(b => {
+            const k = b.dataset.type, on = k === subjectType;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", String(on));
+            b.querySelector("b").textContent = k === "all" ? ownHit.length : ownHit.filter(t => t.type === k).length;
+        });
+        let shown = 0;
+        ownLis.forEach(li => {
+            const t = debateTopicsDB[+li.dataset.idx];
+            const ok = typeOK(t) && hits(t, q);
+            li.hidden = !ok;
+            if (ok) shown++;
+            markClaim(li, rx);
+        });
+        const narrowed = q.length > 0 || subjectType !== "all";
+        folds.forEach(d => {
+            const all = d.querySelectorAll(".subject-topic").length;
+            const n = d.querySelectorAll(".subject-topic:not([hidden])").length;
+            d.querySelector(".subject-fold-count").textContent = narrowed ? `${n}개 / ${all}개` : `${all}개`;
+            d.parentElement.hidden = n === 0;
+        });
+        if (q.length) {
+            if (!openBeforeSearch) openBeforeSearch = folds.map(d => d.open);
+            folds.forEach(d => { if (!d.parentElement.hidden) d.open = true; });
+        } else if (openBeforeSearch) {
+            folds.forEach((d, i) => { d.open = openBeforeSearch[i]; });
+            openBeforeSearch = null;
+        }
+        syncFoldAll();
+        let restLen = 0;
+        if (restList) {
+            const pool = restPool();
+            restLen = pool.length;
+            restList.innerHTML = "";
+            restN = 0;
+            restList.parentElement.hidden = !pool.length;
+            if (restDivider) { restDivider.hidden = !pool.length; restDivider.querySelector("small").textContent = `${pool.length}개`; }
+            fillRest(restFirst);
+        }
+        if (searchCount) searchCount.textContent = q.length ? `${shown}개${restLen ? ` · 다른 분야 ${restLen}개` : ""}` : "";
+        if (emptyMsg) {
+            emptyMsg.hidden = !(q.length && !shown && !restLen);
+            emptyMsg.textContent = `${subjectType === "all" ? "" : `${typeName(subjectType)} 논제 가운데 `}'${String(subjectQuery).trim()}'에 맞는 논제가 없습니다. 다른 낱말로 찾아보거나 '전체'를 눌러 보세요.`;
+        }
+    };
+    // 목록을 읽어 내려가던 중에 거르면, 목록 처음이 걸러 보기 줄 바로 아래에 오게 올린다
+    const keepTop = () => {
+        const bar = box.querySelector(".subject-type-bar");
+        if (!bar || !topicsHead) return;
+        const stick = parseFloat(getComputedStyle(bar).top) || 0;
+        const y = topicsHead.getBoundingClientRect().top;
+        if (y < stick) {
+            const se = document.scrollingElement || document.documentElement;
+            se.scrollTo({ top: y + se.scrollTop - stick - 8, behavior: "instant" });
+        }
+    };
+    box.querySelectorAll(".subject-type-btn").forEach(b => b.addEventListener("click", () => {
+        subjectType = b.dataset.type;
+        applyFilter();
+        keepTop();
+    }));
+    if (searchInput) {
+        let timer = 0;
+        searchInput.addEventListener("input", () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => { subjectQuery = searchInput.value; applyFilter(); keepTop(); }, 200);
+        });
+        searchInput.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && searchInput.value) { e.preventDefault(); searchInput.value = ""; subjectQuery = ""; applyFilter(); }
+        });
+    }
+    if (restMore) restMore.addEventListener("click", () => fillRest(REST_STEP));
+    if (foldAll) {
+        folds.forEach(d => d.addEventListener("toggle", syncFoldAll));
+        foldAll.addEventListener("click", () => {
+            const open = !foldAll.dataset.open;
+            folds.forEach(d => { d.open = open; });
+            syncFoldAll();
+        });
+    }
+    applyFilter();
+
     box.querySelectorAll("[data-subject]").forEach(b => b.addEventListener("click", () => {
         subjectKey = b.dataset.subject;
+        subjectType = "all";
+        subjectQuery = "";
         track("subject_click", { subject: b.textContent.trim() });
         try { localStorage.setItem("pbc-subject", subjectKey); } catch (e) {}
         renderSubjectSection();
@@ -8585,7 +8761,7 @@ const ASSET_VERSION = (function () {
         const m = src.match(/[?&]v=([\d.]+)/);
         if (m) return m[1];
     } catch (e) {}
-    return "6.19.6";
+    return "6.19.7";
 })();
 
 const COVER_CONTAIN = [14, 21, 44, 46, 93, 94, 98, 99, 100, 105, 108, 112, 114, 115, 118, 123, 129, 132, 133, 137, 138, 142, 152, 153, 155, 161, 162, 165, 167, 170, 177, 179, 180, 181, 183, 184, 186, 187, 190, 191, 192, 193, 194, 195, 196, 198];

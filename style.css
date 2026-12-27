@@ -3991,6 +3991,9 @@ select { max-width: 100%; }
 
 /* 마지막 안전망: 화면 전체가 가로로 밀리는 일은 없게 */
 html, body { max-width: 100%; overflow-x: hidden; }
+/* clip은 hidden처럼 넘친 부분을 자르되 스크롤 상자를 만들지 않아, 교과 논제 걸러 보기 줄의 position: sticky가 동작한다
+   (clip을 모르는 옛 브라우저는 위의 hidden을 그대로 쓴다) */
+@supports (overflow-x: clip) { html, body { overflow-x: clip; } }
 
 /* 아주 좁은 화면(320px 안팎)에서 여백을 줄여 글이 시원하게 보이도록 */
 @media screen and (max-width: 360px) {
@@ -4369,6 +4372,79 @@ html, body { max-width: 100%; overflow-x: hidden; }
     margin: 12px 0 0; padding: 0 2px 2px; border-bottom: 2px solid rgba(112, 138, 111, 0.25);
 }
 .subject-topic-group:first-child { margin-top: 0; }
+/* 교과 논제: 유형 걸러 보기 · 갈래 접기 · 다른 분야 더 보기 */
+.subject-topic[hidden], .subject-fold-item[hidden], .subject-rest-item[hidden], .subject-topic-divider[hidden] { display: none !important; }
+/* 걸러 보기 줄은 목록을 내려가도 고정 머리글 바로 아래에 붙어 있다 */
+.subject-type-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 -8px 12px; padding: 8px;
+    position: sticky; top: var(--header-h, 72px); z-index: 20;
+    /* 카드 색(반투명)을 바탕색 위에 겹쳐, 카드와 같은 색이면서 뒤 글자가 비치지 않게 한다 */
+    background: linear-gradient(var(--bg-card), var(--bg-card)), var(--bg-primary);
+    border-bottom: 1px solid var(--border-color); border-radius: 0 0 12px 12px;
+}
+.subject-type-btns { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.subject-search {
+    flex: 1 1 260px; max-width: 420px; display: flex; align-items: center; gap: 8px; min-width: 0;
+    border: 1px solid var(--border-color); border-radius: 999px; padding: 5px 12px; background: var(--bg-primary);
+}
+.subject-search:focus-within { border-color: var(--accent-coral); box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.15); }
+.subject-search > i { font-size: 0.85rem; color: var(--text-secondary); }
+.subject-search-input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: 0.88rem; color: var(--text-primary); }
+.subject-search-input::placeholder { color: var(--text-secondary); opacity: 0.8; }
+.subject-search-count { font-size: 0.78rem; font-weight: 700; color: var(--accent-coral); white-space: nowrap; }
+.subject-search-count:empty { display: none; }
+.subject-topic-claim mark { background: rgba(224, 122, 95, 0.22); color: inherit; border-radius: 3px; padding: 0 1px; }
+.subject-search-empty { list-style: none; text-align: center; padding: 18px 0; }
+/* 근거 자료·함께 읽을 책과 양쪽 쟁점: 접힌 채로 한 줄에 나란히, 펼치면 줄 전체를 쓴다 */
+.subject-topic-folds { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 20px; row-gap: 2px; margin-top: 6px; }
+.subject-topic-folds > details { margin-top: 0; }
+.subject-topic-folds > details[open] { flex-basis: 100%; }
+.subject-topic-res { display: block; font-weight: 400; }
+.subject-topic-res > summary { cursor: pointer; list-style: none; font-size: 0.76rem; font-weight: 700; color: var(--text-secondary); }
+.subject-topic-res > summary::-webkit-details-marker { display: none; }
+.subject-topic-res > summary::before { content: "▸ "; }
+.subject-topic-res[open] > summary::before { content: "▾ "; }
+.subject-topic-res > summary:hover, .subject-topic-sides > summary:hover { color: var(--accent-coral); }
+.subject-topic-res-body { display: block; margin-top: 4px; }
+@media screen and (max-width: 640px) {
+    .subject-type-bar { margin: 0 -4px 10px; padding: 6px 4px; gap: 6px; }
+    .subject-search { flex-basis: 100%; max-width: none; }
+    .subject-type-btn { font-size: 0.8rem; padding: 4px 10px; }
+    /* 휴대폰: '갈래 모두 펼치기'는 아이콘만 남겨 유형 단추와 한 줄에 둔다 */
+    .subject-fold-all { padding: 4px 8px; font-size: 0.9rem; }
+    .subject-fold-all .fold-all-text { display: none; }
+}
+.subject-type-btn {
+    font: inherit; font-size: 0.84rem; font-weight: 700; padding: 5px 13px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-secondary);
+}
+.subject-type-btn b { margin-left: 2px; font-weight: 800; }
+.subject-type-btn:hover { border-color: var(--accent-coral); color: var(--accent-coral); }
+.subject-type-btn.active { background: var(--accent-coral); border-color: var(--accent-coral); color: #fff; }
+.subject-fold-all {
+    margin-left: auto; font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--accent-sage);
+    background: none; border: none; padding: 5px 6px; cursor: pointer;
+}
+.subject-fold-all:hover { text-decoration: underline; }
+.subject-type-btn:focus-visible, .subject-fold-all:focus-visible, .subject-fold > summary:focus-visible { outline: 2px solid var(--accent-coral); outline-offset: 2px; }
+.subject-fold-item, .subject-rest-item { list-style: none; }
+.subject-fold > summary {
+    list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; cursor: pointer;
+    padding: 8px 4px 7px; font-size: 0.92rem; font-weight: 800; color: var(--accent-sage);
+    border-bottom: 2px solid rgba(112, 138, 111, 0.25);
+}
+.subject-fold > summary::-webkit-details-marker { display: none; }
+.subject-fold > summary > i { font-size: 0.72rem; width: 12px; transition: transform 0.2s; }
+.subject-fold[open] > summary > i { transform: rotate(90deg); }
+.subject-fold-count { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); }
+.subject-fold-types { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.subject-fold-types .topic-chip { font-size: 0.7rem; padding: 1px 8px; }
+.subject-fold > .subject-topics { margin-top: 8px; }
+.subject-rest-more { display: block; margin: 10px auto 0; font-size: 0.86rem; }
+.subject-rest-more small { margin-left: 4px; font-weight: 600; opacity: 0.75; }
+.subject-topic-divider small { font-weight: 600; margin-left: 4px; }
+/* 어두운 화면: 사실 논제 표시의 갈색 글자가 묻히지 않게 밝힌다 */
+body.dark-mode .topic-chip-fact { background: rgba(212, 163, 115, 0.22); color: #e8bf8f; }
 /* 휴대폰에서는 루브릭 표를 기준별 카드로 쌓는다 */
 @media screen and (max-width: 560px) {
     .tech-rubric { min-width: 0; }
