@@ -3652,6 +3652,11 @@ footer { padding: 56px 24px 44px; }
     cursor: pointer; transition: all 0.2s ease;
 }
 .topic-ws-btn:hover { background: var(--accent-coral); color: #fff; }
+/* 논제 목록 끝의 '더 보기' 버튼 */
+.topic-showmore { display: flex; justify-content: center; margin: 22px 0 8px; }
+.topic-showmore-btn { padding: 9px 20px; font-size: 0.9rem; border-style: dashed; }
+.topic-showmore-btn i { color: var(--accent-sage); opacity: 1; margin-right: 6px; }
+.topic-showmore-btn em { font-size: 0.8rem; margin-left: 6px; }
 
 @media print {
     .ws-topic-break { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; }

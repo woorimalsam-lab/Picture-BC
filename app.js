@@ -1320,7 +1320,7 @@
     },
     {
         "id": "jeonbuk-model",
-        "name": "전북 독서토론 모형",
+        "name": "입론·교차조사 독서토론 모형",
         "concept": "입론, 교차조사, 반론, 상호토론, 최후변론의 5단계 형식을 갖춘 구조화된 독서 토론 모형입니다. 퍼블릭 포럼 디베이트와 유사하지만 독서 과정에서 구성한 의미를 사회적 의미로 확장하는 데 초점을 둡니다.",
         "time": "80분 (2차시)",
         "prep": "그림책(또는 줄글 동화), 입론서, 타이머, 구글 문서(입론서 작성용)",
@@ -6255,6 +6255,7 @@ const books = [
         ],
         "gradient": "linear-gradient(135deg, #4682B4, #87CEEB)",
         "icon": "fa-wolf-pack-battles",
+        "coverId": 200,
         "youtube": "https://www.youtube.com/results?search_query=배고픈+늑대가+사냥하는+방법+그림책",
         "debateTopics": [
             "늑대가 사람을 사냥하는 과정을 생중계로 보여 주는 설정은 우리의 스마트폰 습관을 잘 비추는가?",
@@ -6273,6 +6274,7 @@ const books = [
         ],
         "gradient": "linear-gradient(135deg, #556B2F, #BDB76B)",
         "icon": "fa-bottle-water",
+        "coverId": 201,
         "youtube": "https://www.youtube.com/results?search_query=플라스틱+인간+그림책",
         "debateTopics": [
             "플라스틱 일회용품 사용을 법으로 전면 금지해야 한다 (찬반)",
@@ -6288,6 +6290,7 @@ const books = [
         tags: ["#양보와협력", "#놀이의가치", "#친구"],
         gradient: "linear-gradient(135deg, #E9C46A, #F4A261)",
         icon: "fa-paw",
+        coverId: 202,
         youtube: "https://www.youtube.com/results?search_query=곰아+놀자+그림책+구연",
         debateTopics: [
             "친구가 함께 놀자고 제안한 활동을 내가 하기 싫더라도 참고 함께해 주어야 하는가?",
@@ -6297,14 +6300,15 @@ const books = [
     {
         title: "토끼와 거북이 두 번째 경주",
         author: "프레스턴 러트 글, 벤 레드리히 그림, 이도영 옮김",
-        summary: "첫 번째 경주 뒤 눈이 오나 비가 오나 훈련만 하는 토끼와, 두 번째 경주를 앞두고 여유롭고 잠잠한 거북이가 다시 맞붙는 이야기입니다. 원작을 살짝 비틀어 뜻밖의 상상과 유쾌한 재미를 주는 그림책입니다.",
+        summary: "미래그림책 시리즈 114권입니다. 원작을 살짝 비틀어 아이들에게 직접 교훈을 가르치기보다 뜻밖의 상상과 유쾌한 재미를 주는 그림책입니다.",
         technique: "소크라틱 세미나",
         tags: ["#경쟁", "#재대결", "#옛이야기"],
         gradient: "linear-gradient(135deg, #1D3557, #457B9D)",
         icon: "fa-flag-checkered",
+        coverId: 203,
         youtube: "https://www.youtube.com/results?search_query=토끼와+거북이+두+번째+경주+그림책+구연",
         debateTopics: [
-            "첫 경주에서 방심해 진 토끼가 자존심을 되찾으려고 재경주를 요구하는 것은 정당한 경쟁 의지인가?",
+            "이미 한 번 겨룬 상대와 다시 경주한다면, 이기고 싶은 마음과 상대를 존중하는 마음은 어떻게 함께할 수 있을까?",
             "원래 이야기의 교훈을 비틀어 다시 쓴 이야기는 원작보다 더 설득력이 있을까?"
         ]
     }
@@ -8569,7 +8573,7 @@ const ASSET_VERSION = (function () {
         const m = src.match(/[?&]v=([\d.]+)/);
         if (m) return m[1];
     } catch (e) {}
-    return "6.19.3";
+    return "6.19.4";
 })();
 
 const COVER_CONTAIN = [14, 21, 44, 46, 93, 94, 98, 99, 100, 105, 108, 112, 114, 115, 118, 123, 129, 132, 133, 137, 138, 142, 152, 153, 155, 161, 162, 165, 167, 170, 177, 179, 180, 181, 183, 184, 186, 187, 190, 191, 192, 193, 194, 195, 196, 198];
@@ -12428,7 +12432,7 @@ const debateTopicsDB = [
 
     { type: "fact", field: "진로", level: "중학·고등", claim: "좋아하는 일을 직업으로 삼으면 더 오래 일한다.", bg: ["policy"], kw: "직업 만족 근속",
       background: "직업 만족도와 근속 기간의 관계를 다룬 조사가 있습니다. 다만 좋아하는 마음만으로 설명되지 않는 부분도 큽니다.",
-      pro: ["만족과 이직 — 여러 연구를 모은 메타분석(그리페스 등, 2000)에서 일에 만족할수록 그만둘 생각과 실제 이직이 줄었다.", "흥미와 맞는 일 — 자기 흥미와 맞는 일을 하는 사람이 성과도 좋고 그만둘 생각도 적다는 메타분석(반 이데킹 등, 2011)이 있다."],
+      pro: ["만족과 이직 — 여러 연구를 모은 메타분석(그리페스 등, 2000)에서 일에 만족할수록 그만둘 생각과 실제 이직이 줄었다.", "흥미가 큰 사람은 성과도 좋고 그만둘 생각도 적다 — 직업 흥미 점수와 성과·이직을 모은 메타분석(반 이데킹 등, 2011)이 있다.", "흥미 일치와 만족 — 일이 자기 흥미와 맞는 정도와 직무 만족은 105편(약 4만 명)을 모은 메타분석(호프 등, 2020)에서 뚜렷이 이어졌다. 다만 그 관계는 생각보다 약했다."],
       con: ["돈과 근로 조건 — 통계청 청년층 부가조사에서 첫 일자리를 그만둔 이유 1위는 해마다 '보수·근로 시간 같은 근로 여건 불만족'이다.", "열정의 함정 — '딱 맞는 관심사를 찾으면 된다'고 믿는 사람은 일이 어려워지면 관심을 더 쉽게 잃는다는 연구(오키프·드웩·월턴, 2018)가 있다.", "취미가 일이 되면 — 좋아서 하던 일에 돈과 평가가 걸리면 흥미가 줄 수 있다. 상을 받으려고 그림을 그린 아이가 나중에 덜 그렸다는 실험(레퍼 등, 1973)이 그 예이다."],
       std: ["12진로01-04", "12심리02-04"],
       books: ["행복한 청소부", "프레드릭"] },
@@ -12516,7 +12520,7 @@ const debateTopicsDB = [
 
     { type: "fact", field: "환경", level: "중학·고등", claim: "분리배출한 플라스틱은 대부분 실제로 재활용된다.", bg: ["policy"], kw: "플라스틱 실제 재활용률",
       background: "공식 통계의 플라스틱 재활용률은 50%를 넘지만, 여기에는 태워서 에너지를 얻는 것까지 들어 있어 새 원료로 다시 쓰는 비율은 훨씬 낮다는 분석이 있습니다. 재활용률을 어떻게 세느냐를 자료로 따지는 사실 논제입니다.",
-      pro: ["자리 잡은 분리배출 — 우리나라는 1995년 쓰레기 종량제와 함께 분리배출을 시작해, 생활폐기물 재활용률이 세계에서 높은 편으로 꼽힌다.", "투명 페트병 — 2020년부터 투명 페트병을 따로 모으게 하면서 옷감용 섬유와 새 병을 만드는 깨끗한 원료로 쓰이는 양이 늘었다."],
+      pro: ["자리 잡은 분리배출 — 우리나라는 1995년 쓰레기 종량제와 함께 분리배출을 시작해, 생활폐기물 재활용률이 세계에서 높은 편으로 꼽힌다.", "투명 페트병 — 2020년부터 투명 페트병을 따로 모으게 하면서 옷감용 섬유와 새 병을 만드는 깨끗한 원료로 쓰이는 양이 늘었다.", "페트병도 80%대 — 2026년 5월 연합뉴스 보도에 따르면 페트병 재활용률은 80%대를 벗어나지 못하고 있다."],
       con: ["태우는 것도 재활용 — 공식 재활용률에는 고형 연료로 만들어 태우는 '에너지 회수'가 들어가, 물질로 다시 쓰는 비율은 그보다 훨씬 낮다는 분석이 있다.", "골라내지 못하는 플라스틱 — 여러 재질이 겹치거나 음식물이 묻은 플라스틱은 선별장에서 골라내지 못해 결국 태우거나 묻는다.", "세계의 수치 — OECD(2022)는 전 세계 플라스틱 폐기물 가운데 재활용되는 것은 9%뿐이라고 밝혔다."],
       std: ["12생환03-03"],
       books: ["플라스틱 섬"] },
@@ -18185,6 +18189,9 @@ const themeOf = (field) => (TOPIC_THEMES.find(t => t.fields.includes(field)) || 
 let topicState = { theme: "all", level: defaultTopicLevel() };
 let topicLastList = [];   // 지금 화면에 보이는 논제 목록 (무작위 뽑기용)
 let topicPickIdx = null;  // 무작위로 뽑은 논제의 debateTopicsDB 인덱스
+const TOPIC_PAGE = 24;    // 논제 목록을 한 번에 그리는 개수 ('더 보기'로 이만큼씩 늘린다)
+let topicShowCount = TOPIC_PAGE;
+let topicShowKey = "";
 
 // 논제 목록 렌더링
 function renderTopicList(type) {
@@ -18306,13 +18313,24 @@ function renderTopicList(type) {
         </article>`;
     };
 
+    // 처음에는 TOPIC_PAGE개만 그리고 '더 보기'로 늘린다. 대주제·학교급·출처·유형이 바뀌면 처음 묶음으로 되돌린다.
+    const showKey = [type, topicState.theme, topicState.level, sv].join("|");
+    if (showKey !== topicShowKey) { topicShowKey = showKey; topicShowCount = TOPIC_PAGE; }
+    const shown = list.slice(0, topicShowCount);
+
     const groups = {};
-    list.forEach(t => { (groups[t.field] = groups[t.field] || []).push(t); });
+    shown.forEach(t => { (groups[t.field] = groups[t.field] || []).push(t); });
     grid.innerHTML = Object.keys(groups).sort((a, b) => a.localeCompare(b, "ko")).map(f => `
         <section class="topic-group">
             <h4 class="topic-group-title"><i class="fa-solid fa-tag"></i> ${f} <span>${groups[f].length}</span></h4>
             <div class="topic-group-grid">${groups[f].map(cardHTML).join("")}</div>
         </section>`).join("");
+
+    const restCount = list.length - shown.length;
+    if (restCount > 0) {
+        grid.insertAdjacentHTML("beforeend", `<div class="topic-showmore"><button type="button" class="topic-step-chip topic-showmore-btn" id="topic-showmore"><i class="fa-solid fa-chevron-down"></i> 논제 ${Math.min(TOPIC_PAGE, restCount)}개 더 보기 <em>남은 ${restCount}개</em></button></div>`);
+        document.getElementById("topic-showmore").addEventListener("click", () => { topicShowCount += TOPIC_PAGE; renderTopicList(type); });
+    }
 
     // 무작위 뽑기: 지금 조건의 논제 하나를 골라 다시 그린 뒤 그 카드로 화면을 옮긴다
     const pickBtn = document.getElementById("topic-random");
@@ -18320,6 +18338,8 @@ function renderTopicList(type) {
         if (!topicLastList.length) return;
         const pick = topicLastList[Math.floor(Math.random() * topicLastList.length)];
         topicPickIdx = debateTopicsDB.indexOf(pick);
+        const pos = topicLastList.indexOf(pick);
+        if (pos >= topicShowCount) topicShowCount = pos + 1; // 뽑힌 카드가 화면 밖에 있으면 그 자리까지 늘린다
         renderTopicList(type);
     };
     if (topicPickIdx !== null) {
